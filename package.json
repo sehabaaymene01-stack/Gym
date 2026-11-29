@@ -1,0 +1,12 @@
+{
+  "name": "forme-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Personal fitness, ACL recovery, nutrition and triathlon preparation PWA (local-first).",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test tests/*.test.js",
+    "e2e": "node tests/e2e/run.mjs"
+  }
+}
