@@ -149,7 +149,7 @@ export function scaleDay(slots, recipeLookup, foodLookup, targetKcal) {
   return base.map((s) => {
     const weight = s.slot.startsWith('snack') && ratio > 1 ? 1.3 : 1; // snacks absorb increases; reductions are spread evenly
     const f = 1 + (ratio - 1) * weight;
-    return { slot: s.slot, recipe: s.recipe, servings: Math.round(clamp((s.servings || 1) * f, 0.5, 2) * 4) / 4 };
+    return { slot: s.slot, recipe: s.recipe, servings: Math.round(clamp((s.servings || 1) * f, 0.5, 2) * 10) / 10 };
   });
 }
 

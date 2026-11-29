@@ -93,6 +93,16 @@ export const FOODS = [
   F('green_beans', 'Haricots verts', 'Green beans', 'veg', 31, 1.8, 7, 0.2, 2.7, U(100, '1 portion', '1 portion'), { v: 200, per: 'kg' }),
   F('garlic', 'Ail', 'Garlic', 'veg', 149, 6.4, 33, 0.5, 2.1, U(5, '1 gousse', '1 clove'), { v: 600, per: 'kg' }),
   F('coriander', 'Coriandre / persil', 'Coriander / parsley', 'veg', 23, 2.1, 3.7, 0.5, 2.8, U(10, '1 petite botte', '1 small bunch'), { v: 20, per: 'unit' }),
+  F('flour', 'Farine de blé', 'Wheat flour', 'grain', 364, 10.3, 76, 1, 2.7, U(30, '3 c. à soupe (30 g)', '3 tbsp (30 g)'), { v: 100, per: 'kg' }),
+  F('vermicelli', 'Vermicelles (cheveux d’ange)', 'Vermicelli', 'grain', 371, 13, 75, 1.5, 3, U(40, '1 poignée (40 g)', '1 handful (40 g)'), { v: 160, per: 'kg' }),
+  F('berkoukes', 'Berkoukes / mhamsa (sec)', 'Berkoukes (large couscous, dry)', 'grain', 360, 12, 73, 1.5, 3, U(100, '1 assiette (100 g sec)', '1 plate (100 g dry)'), { v: 250, per: 'kg' }),
+  F('fava_dry', 'Fèves sèches', 'Dried fava beans', 'legume', 341, 26, 58, 1.5, 25, U(70, '1 portion (70 g sec)', '1 portion (70 g dry)'), { v: 350, per: 'kg' }),
+  F('beef_stew', 'Viande de bœuf maigre (crue)', 'Lean beef (raw)', 'protein', 150, 21, 0, 7, 0, U(100, '1 portion', '1 portion'), { v: 2400, per: 'kg' }),
+  F('mackerel_can', 'Maquereau en conserve (égoutté)', 'Canned mackerel (drained)', 'protein', 220, 21, 0, 15, 0, U(90, '1 boîte égouttée', '1 can drained'), { v: 230, per: 'unit' }),
+  F('eggplant', 'Aubergine', 'Eggplant', 'veg', 25, 1, 6, 0.2, 3, U(250, '1 aubergine', '1 eggplant'), { v: 120, per: 'kg' }),
+  F('cauliflower', 'Chou-fleur', 'Cauliflower', 'veg', 25, 1.9, 5, 0.3, 2, U(150, '1 portion', '1 portion'), { v: 100, per: 'kg' }),
+  F('pumpkin', 'Courge / potiron', 'Pumpkin', 'veg', 26, 1, 6.5, 0.1, 0.5, U(150, '1 portion', '1 portion'), { v: 100, per: 'kg' }),
+  F('lemon', 'Citron', 'Lemon', 'fruit', 29, 1.1, 6, 0.3, 2.8, U(60, '1 citron', '1 lemon'), { v: 250, per: 'kg' }),
 ];
 
 export const FOOD_CATEGORIES = {
@@ -131,6 +141,10 @@ export const SUBSTITUTES = {
   honey: ['dates', 'jam'],
   white_beans: ['lentils', 'chickpeas'],
   bread_whole: ['bread', 'kesra'],
+  beef_stew: ['chicken_leg', 'lentils'],
+  mackerel_can: ['sardines_can', 'tuna_can'],
+  fava_dry: ['chickpeas', 'lentils'],
+  berkoukes: ['couscous', 'pasta'],
 };
 
 const BY_ID = Object.fromEntries(FOODS.map((f) => [f.id, f]));

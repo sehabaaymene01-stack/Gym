@@ -126,7 +126,7 @@ function historyView(filter, t) {
 }
 
 function changeText(c) {
-  const map = { move: tt('séance déplacée', 'session moved'), bulk: tt('réorganisation', 'reorganization'), gap_return: tt('reprise progressive', 'gradual return'), missed: tt('séance manquée adaptée', 'missed session adapted'), regenerate: tt('programme régénéré (réglages)', 'plan regenerated (settings)'), add: tt('séance ajoutée', 'session added'), extend_phase: tt('phase prolongée', 'phase extended') };
+  const map = { move: tt('séance déplacée', 'session moved'), bulk: tt('réorganisation', 'reorganization'), gap_return: tt('reprise progressive', 'gradual return'), missed: tt('séance manquée adaptée', 'missed session adapted'), regenerate: tt('programme régénéré (réglages)', 'plan regenerated (settings)'), plan_upgrade: tt('programme mis à jour (nouvelle répartition)', 'program updated (new split)'), add: tt('séance ajoutée', 'session added'), extend_phase: tt('phase prolongée', 'phase extended') };
   return map[c.type] || c.type;
 }
 
@@ -152,7 +152,7 @@ function openDaySheet(date) {
 }
 
 function openAddSession(date) {
-  const kinds = [['mobility', tt('Mobilité & routine genou', 'Mobility & knee routine')], ['run2', tt('Course facile', 'Easy run')], ['bike', tt('Vélo', 'Bike')], ['swim', tt('Natation', 'Swim')], ['strA', tt('Force A', 'Strength A')], ['strB', tt('Force B', 'Strength B')]];
+  const kinds = [['mobility', tt('Mobilité & routine genou', 'Mobility & knee routine')], ['run2', tt('Course facile', 'Easy run')], ['bike', tt('Vélo', 'Bike')], ['swim', tt('Natation', 'Swim')], ['legs', tt('Jour jambes', 'Leg day')], ['push', tt('Pectoraux, épaules & triceps', 'Chest, shoulders & triceps')], ['pull', tt('Dos & biceps', 'Back & biceps')]];
   openSheet(html`<div class="stack">${kinds.map(([k, l]) => html`<button class="btn block" data-act="add-session" data-kind="${k}" data-date="${date}">${l}</button>`)}
     <p class="muted small">${tt('La séance suit la phase en cours. Les conflits de repos sont vérifiés.', 'The session follows the current phase. Recovery conflicts are checked.')}</p></div>`, { title: tt('Ajouter une séance', 'Add a session') });
 }

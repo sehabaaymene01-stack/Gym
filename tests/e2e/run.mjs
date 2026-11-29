@@ -117,7 +117,7 @@ await step('change a workout: short version', async () => {
 });
 
 await step('record a workout: symptom check, sets with kg/reps, finish', async () => {
-  const w = (await db('workouts')).find((x) => x.kind === 'strA' && x.status === 'planned');
+  const w = (await db('workouts')).find((x) => x.kind === 'legs' && x.status === 'planned');
   await go(`#/workout/${w.id}`);
   await page.click('text=Faire le contrôle');
   await page.click('form[data-submit="symptom-eval"] button[type=submit]');
@@ -142,7 +142,7 @@ await step('record a workout: symptom check, sets with kg/reps, finish', async (
 });
 
 await step('symptom red flag stops the session and recommends medical advice', async () => {
-  const w = (await db('workouts')).find((x) => x.kind === 'strB' && x.status === 'planned');
+  const w = (await db('workouts')).find((x) => x.kind === 'pull' && x.status === 'planned');
   await go(`#/workout/${w.id}`);
   await page.click('text=Faire le contrôle');
   await page.check('form[data-submit="symptom-eval"] input[name=swelling]');
@@ -308,6 +308,29 @@ await step('coach answers with reasons and actions', async () => {
   await page.click('.coach-input button');
   await settle();
   assert.ok((await page.innerText('.thread')).includes('genou'));
+});
+
+await step('upgrade: an old plan (v1) is migrated to the leg/push/pull split, history kept', async () => {
+  const done = (await db('workouts')).filter((w) => w.status === 'completed' || w.status === 'partial').map((w) => w.id).sort();
+  await page.evaluate(() => new Promise((res, rej) => {
+    const r = indexedDB.open('forme');
+    r.onsuccess = () => {
+      const tx = r.result.transaction(['meta', 'workouts'], 'readwrite');
+      tx.objectStore('meta').put({ key: 'planVersion', value: 1 });
+      tx.objectStore('workouts').put({ id: 'old1', date: '2027-01-20', time: '18:00', originalDate: '2027-01-20', originalTime: '18:00', kind: 'strA', sport: 'strength', phase: 3, week: 8, weekInPhase: 4, deload: true, variant: 'full', status: 'planned', history: [] });
+      tx.oncomplete = () => { r.result.close(); res(); };
+      tx.onerror = rej;
+    };
+  }));
+  await page.reload();
+  await page.waitForSelector('#view .page-head');
+  const ws = await db('workouts');
+  assert.ok(!ws.some((w) => w.id === 'old1'), 'old untouched future session replaced');
+  assert.ok(ws.some((w) => w.kind === 'push') && ws.some((w) => w.kind === 'pull') && ws.some((w) => w.kind === 'legs'));
+  const doneAfter = ws.filter((w) => w.status === 'completed' || w.status === 'partial').map((w) => w.id).sort();
+  assert.deepEqual(doneAfter, done, 'completed history unchanged');
+  const meta = await db('meta');
+  assert.equal(meta.find((m) => m.key === 'planVersion').value, 2);
 });
 
 await step('English interface switch', async () => {

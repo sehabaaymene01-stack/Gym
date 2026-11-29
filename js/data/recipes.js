@@ -1,10 +1,12 @@
 // Affordable Algerian-style meals. Ingredient weights are per ONE serving, raw/dry.
 // Nutrition is computed from the food database, never hard-coded.
 
+import { RECIPES_MORE } from './recipes2.js';
+
 const R = (id, slot, fr, en, ingredients, steps, tags = []) => ({ id, slot, n: { fr, en }, ingredients, steps, tags });
 const I = (f, g) => ({ f, g });
 
-export const RECIPES = [
+const BASE_RECIPES = [
   // ---------- Breakfast ----------
   R('br_oats_milk', 'breakfast', 'Porridge d’avoine au lait, banane & cacahuètes', 'Oat porridge with milk, banana & peanuts',
     [I('oats', 80), I('milk_sachet', 300), I('banana', 120), I('peanuts', 20), I('dates', 16)],
@@ -112,16 +114,19 @@ export const RECIPES = [
     ['fast']),
 ];
 
+/** 103 meals: 20 breakfasts, 60 main meals, 23 snacks. */
+export const RECIPES = [...BASE_RECIPES, ...RECIPES_MORE];
+
 export const SLOTS = ['breakfast', 'snack1', 'lunch', 'snack2', 'dinner'];
 export const SLOT_KIND = { breakfast: 'breakfast', snack1: 'snack', lunch: 'main', snack2: 'snack', dinner: 'main' };
 
 /** Default 7-day plan (servings = 1; the app scales servings to your targets). */
 export const DEFAULT_WEEK = [
-  ['br_oats_milk', 'sn_yogurt_dates', 'ld_lentils', 'sn_shake', 'ld_rice_chicken'],
-  ['br_omelette', 'sn_fruit_peanuts', 'ld_couscous_chicken', 'sn_lben_dates', 'ld_tuna_pasta'],
-  ['br_lben_bread', 'sn_karantika', 'ld_loubia', 'sn_shake', 'ld_sardines_potato'],
-  ['br_oats_milk', 'sn_bread_eggs', 'ld_chorba_frik', 'sn_yogurt_dates', 'ld_chakchouka'],
-  ['br_cheese_tartine', 'sn_fruit_peanuts', 'ld_rechta', 'sn_shake', 'ld_hmiss_tuna'],
-  ['br_semolina', 'sn_yogurt_dates', 'ld_batata_koucha', 'sn_lben_dates', 'ld_liver'],
-  ['br_omelette', 'sn_karantika', 'ld_jelbana', 'sn_shake', 'ld_chickpeas'],
+  ['br_oats_milk', 'sn_yogurt_dates', 'ld_lentils_chicken', 'sn_shake', 'ld_rice_chicken'],
+  ['br_omelette', 'sn_tuna_bread', 'ld_couscous_chicken', 'sn_milk_dates', 'ld_sardine_kefta'],
+  ['br_lben_bread', 'sn_karantika', 'ld_loubia_chicken', 'sn_shake', 'ld_chakchouka'],
+  ['br_msemen_egg', 'sn_kesra_eggs', 'ld_chorba_frik', 'sn_fruit_yogurt', 'ld_tuna_pasta'],
+  ['br_tuna_tartine', 'sn_fruit_peanuts', 'ld_rechta', 'sn_date_shake', 'ld_tajine_zitoune'],
+  ['br_semolina', 'sn_yogurt_dates', 'ld_tbikha', 'sn_lben_dates', 'ld_mtewem'],
+  ['br_tortilla', 'sn_sardine_sandwich', 'ld_berkoukes', 'sn_shake', 'ld_chickpeas'],
 ];

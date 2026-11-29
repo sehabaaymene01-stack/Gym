@@ -73,3 +73,17 @@ test('weight series has 7-day average', () => {
   assert.equal(s.length, 10);
   assert.ok(s[9].avg7 > 60);
 });
+
+test('meal library: 100+ meals, unique ids, valid slots, every slot well stocked', () => {
+  assert.ok(RECIPES.length >= 100, `only ${RECIPES.length}`);
+  assert.equal(new Set(RECIPES.map((r) => r.id)).size, RECIPES.length);
+  const by = { breakfast: 0, main: 0, snack: 0 };
+  for (const r of RECIPES) { assert.ok(r.slot in by, r.id); by[r.slot]++; assert.ok(r.n.fr && r.n.en && r.steps.fr && r.steps.en, r.id); }
+  assert.ok(by.breakfast >= 15 && by.main >= 50 && by.snack >= 15, JSON.stringify(by));
+  for (const r of RECIPES) {
+    const m = recipeMacros(r, baseFood, 1);
+    const kcalMin = r.slot === 'snack' ? 150 : 300;
+    assert.ok(m.kcal >= kcalMin && m.kcal <= 1300, `${r.id}: ${Math.round(m.kcal)} kcal`);
+    if (r.slot === 'main') assert.ok(m.p >= 15, `${r.id}: ${Math.round(m.p)} g protein`);
+  }
+});

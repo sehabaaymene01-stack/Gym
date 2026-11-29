@@ -122,10 +122,12 @@ export function phaseForWeek(weekIdx) {
  * training days the user chose. Kinds map to templates in templates.js.
  */
 export const WEEK_PRIORITY = {
-  1: ['strA', 'run', 'strB', 'bike', 'mobility', 'run2'],
-  2: ['strA', 'run', 'strB', 'bike', 'run2', 'swim'],
-  3: ['strA', 'run', 'strB', 'swim', 'bike', 'run2'],
-  4: ['strA', 'run', 'strB', 'swim', 'bike', 'runLong'],
-  5: ['strA', 'bike', 'run', 'swim', 'strB', 'brick'],
-  6: ['strA', 'bike', 'run', 'swim', 'strB', 'brick'],
+  // Strength is split: leg day (legs only) + push and pull days that each include a few leg exercises.
+  1: ['legs', 'push', 'pull', 'run', 'bike', 'mobility'],
+  2: ['legs', 'push', 'pull', 'run', 'bike', 'run2'],
+  3: ['legs', 'push', 'pull', 'run', 'swim', 'bike'],
+  4: ['legs', 'push', 'pull', 'run', 'swim', 'runLong'],
+  // Phases 5–6: triathlon focus, one leg day + one full upper-body day (with legs).
+  5: ['legs', 'run', 'bike', 'upper', 'swim', 'brick'],
+  6: ['legs', 'run', 'bike', 'upper', 'swim', 'brick'],
 };

@@ -123,6 +123,7 @@ details[open] .rot { transform: rotate(90deg); }
 .pill .ic { width: 14px; height: 14px; }
 .pill.warn { background: rgba(245, 184, 61, .15); color: var(--warn); }
 .pill.key { background: var(--accent-soft); color: var(--accent); }
+.pill.legs { background: rgba(159, 211, 106, .14); color: var(--mobility); }
 .st-completed { background: rgba(61, 214, 140, .15); color: var(--good); }
 .st-partial { background: rgba(61, 214, 140, .1); color: #8fe7b9; }
 .st-in_progress { background: rgba(92, 200, 255, .15); color: var(--info); }

@@ -9,7 +9,7 @@ import { FOODS, baseFood } from './data/foods.js';
 import { RECIPES, DEFAULT_WEEK, SLOTS } from './data/recipes.js';
 import { uid, today, deepClone, addDays, diffDays } from './util.js';
 
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.1.0';
 
 export const S = {
   ready: false,
@@ -62,6 +62,33 @@ export async function init() {
   sortAll();
   S.ready = true;
   db.requestPersistence();
+  await migratePlan();
+}
+
+// Plan format version. v2 = leg day / push / pull split (upper days include some leg work).
+export const PLAN_VERSION = 2;
+
+/**
+ * Upgrade an existing program to the current plan structure. Only FUTURE sessions that were
+ * never touched (planned, not moved, not modified) are replaced; history is never changed.
+ */
+async function migratePlan() {
+  if (!profile()) return;
+  if ((S.meta.planVersion || 1) >= PLAN_VERSION) return;
+  const st = settings();
+  const t = today();
+  const untouched = S.workouts.filter((w) => w.status === 'planned' && w.date >= t && (!w.history || !w.history.length) && w.variant === 'full' && !w.log);
+  const keptDates = new Set(S.workouts.filter((w) => w.date >= t && !untouched.includes(w)).map((w) => w.date));
+  const fresh = generatePlan({ startDate: st.startDate, trainingDays: st.trainingDays, time: st.time, poolAccess: st.poolAccess })
+    .filter((w) => w.date >= t && !keptDates.has(w.date));
+  const ops = [
+    ...untouched.map((w) => ({ store: 'workouts', del: w.id })),
+    ...fresh.map((w) => ({ store: 'workouts', put: w })),
+    { store: 'meta', put: { key: 'planVersion', value: PLAN_VERSION } },
+    changeOp('plan_upgrade', { removed: untouched.length, added: fresh.length }),
+  ];
+  await commit(ops, { silent: true });
+  S.meta.planUpgradeNotice = true;
 }
 
 function sortAll() {
@@ -108,6 +135,7 @@ export async function completeOnboarding(profileData, settingsData) {
     { store: 'meta', put: { key: 'mealPlan', value: defaultMealPlan() } },
     { store: 'meta', put: { key: 'phaseChecks', value: {} } },
     { store: 'meta', put: { key: 'createdAt', value: new Date().toISOString() } },
+    { store: 'meta', put: { key: 'planVersion', value: PLAN_VERSION } },
     { store: 'workouts', clear: true },
     ...plan.map((w) => ({ store: 'workouts', put: w })),
   ];

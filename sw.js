@@ -1,6 +1,6 @@
 // Service worker: offline-first app shell. Bump VERSION on every release so phones update.
 // User data lives in IndexedDB and is NEVER touched by updates.
-const VERSION = 'forme-v1.0.0';
+const VERSION = 'forme-v1.1.0';
 const ASSETS = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ const ASSETS = [
   './js/data/foods.js',
   './js/data/program.js',
   './js/data/recipes.js',
+  './js/data/recipes2.js',
   './js/data/templates.js',
   './js/logic/backup.js',
   './js/logic/coach.js',

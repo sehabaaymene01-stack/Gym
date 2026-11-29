@@ -7,7 +7,8 @@ import { assignWeek } from './plan.js';
 export const ACTIVE = (w) => w.status === 'planned' || w.status === 'postponed';
 export const DONE = (w) => w.status === 'completed' || w.status === 'partial';
 
-const isStrength = (w) => w.kind === 'strA' || w.kind === 'strB' || w.kind === 'baseline';
+const isStrength = (w) => w.kind === 'legs' || w.kind === 'strA' || w.kind === 'strB' || w.kind === 'baseline';
+const isUpper = (w) => w.kind === 'push' || w.kind === 'pull' || w.kind === 'upper';
 const loadOf = (w) => {
   const base = KIND_META[w.kind]?.load ?? 2;
   if (w.variant === 'easy') return 1;
@@ -38,6 +39,7 @@ export function conflictsFor(workouts, w, date) {
   for (const delta of [-1, 1]) {
     for (const o of onDate(workouts, addDays(date, delta), w.id)) {
       if (isStrength(w) && isStrength(o)) out.push({ level: 'warn', code: 'strength_48h', other: o.id });
+      else if (isUpper(w) && o.kind === w.kind) out.push({ level: 'warn', code: 'strength_48h', other: o.id });
       else if (lw >= 3 && loadOf(o) >= 3) out.push({ level: 'warn', code: 'hard_adjacent', other: o.id });
     }
   }

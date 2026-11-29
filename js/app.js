@@ -93,6 +93,10 @@ async function boot() {
   window.addEventListener('rerender', () => render());
   render();
   document.body.classList.add('ready');
+  if (S.meta.planUpgradeNotice) {
+    delete S.meta.planUpgradeNotice;
+    toast(tt('Programme mis à jour : jour jambes + séances haut du corps avec un peu de jambes', 'Program updated: leg day + upper-body days with some leg work'));
+  }
 
   // Re-render at midnight / when coming back to the app so "today" stays right.
   let lastDay = new Date().toDateString();

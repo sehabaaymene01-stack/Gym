@@ -127,7 +127,7 @@ function exerciseCard(w, log, m, idx, done) {
   const allDone = e.sets.every((x) => x.done);
   return html`<article class="card ex ${allDone ? 'complete' : ''}" id="ex-${idx}">
     <div class="row between top">
-      <div><h3 class="ex-name">${L(ex.n)}${when(ex.approval, html` <span class="pill warn">${tt('kiné', 'physio')}</span>`)}${when(m.key, html` <span class="pill key">${tt('clé', 'key')}</span>`)}</h3>
+      <div><h3 class="ex-name">${L(ex.n)}${when(ex.approval, html` <span class="pill warn">${tt('kiné', 'physio')}</span>`)}${when(m.legs, html` <span class="pill legs">${tt('jambes', 'legs')}</span>`)}${when(m.key, html` <span class="pill key">${tt('clé', 'key')}</span>`)}</h3>
       <div class="ex-rx">${prescription(m, ex)}</div>
       ${when(swapped, html`<div class="small muted">${tt('Remplace', 'Replaces')} : ${L(EXERCISES[m.ex].n)}</div>`)}
       ${when(m.swapped, () => html`<div class="small muted">${tt('Adapté (version genou) depuis', 'Adapted (knee version) from')} : ${L(EXERCISES[m.swapped].n)}</div>`)}</div>

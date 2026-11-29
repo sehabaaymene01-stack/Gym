@@ -21,6 +21,17 @@ const WARMUP_STRENGTH = [
   { ex: 'quad_set', dose: L('10 × 5 s', '10 × 5 s') },
   { ex: 'glute_bridge', dose: L('1 × 10', '1 × 10') },
 ];
+const WARMUP_UPPER = [
+  { ex: 'bike_warmup', dose: L('5 min facile', '5 min easy') },
+  { ex: 'band_pull_apart', dose: L('1 × 15', '1 × 15') },
+  { ex: 'pushup', dose: L('1 × 8 inclinées (mains sur banc)', '1 × 8 incline (hands on bench)') },
+  { ex: 'quad_set', dose: L('10 × 5 s', '10 × 5 s') },
+];
+const COOLDOWN_UPPER = [
+  { ex: 'hip_flexor_stretch', dose: L('40 s par côté', '40 s per side') },
+  { ex: 'calf_stretch', dose: L('40 s par côté', '40 s per side') },
+  { ex: 'heel_prop', dose: L('3 min', '3 min') },
+];
 const WARMUP_RUN = [
   { ex: 'brisk_walk', dose: L('5 min', '5 min') },
   { ex: 'leg_swings', dose: L('10 par direction', '10 each direction') },
@@ -161,6 +172,132 @@ function strengthMain(which, phase, opts) {
   }
 }
 
+// ---------- Split strength days ----------
+// legs  = leg day, legs ONLY (quads, hamstrings, glutes, calves, balance).
+// push  = chest, shoulders, triceps + 3 knee-friendly leg exercises.
+// pull  = back, biceps + 3 knee-friendly leg exercises.
+// upper = whole upper body + 3 leg exercises (phases 5–6, fewer gym days).
+// Leg exercises added to upper days are marked { legs: true } and stay light (ACL work, calves, balance).
+const LEGX = (ex, sets, reps, rest) => str(ex, sets, reps, rest, { legs: true });
+
+function legDay(phase, opts) {
+  const p = PHASES[phase - 1].strength;
+  const S = p.sets, R = p.reps, T = p.rest;
+  const plyo = !!opts.plyoApproved;
+  switch (phase) {
+    case 1: return [
+      str('leg_press', S, R, T, { key: true }),
+      str('step_up', S, '10 / côté', T),
+      str('rdl', S, R, T, { key: true }),
+      str('glute_bridge', S, '15', 60),
+      str('leg_curl', 2, '12–15 (très léger)', 60),
+      str('tke', 2, '15', 45),
+      str('calf_raise', 2, '15', 45),
+      str('sl_balance', 2, '30 s / côté', 30),
+    ];
+    case 2: return [
+      str('leg_press', S, R, T, { key: true }),
+      str('split_squat', S, '8–10 / côté', T, { key: true }),
+      str('rdl', S, R, T, { key: true }),
+      str('leg_ext', 2, '12–15', 60),
+      str('leg_curl', S, '12', 60),
+      str('step_down', 2, '8 / côté', 60),
+      str('sl_calf_raise', 2, '12 / côté', 45),
+      str('y_reach', 2, '5 / direction / côté', 30),
+    ];
+    case 3: return [
+      str('goblet_box_squat', S, R, T, { key: true }),
+      str('sl_leg_press', S, '10 / côté', T, { key: true }),
+      str('rdl', S, R, T, { key: true }),
+      str('split_squat', S, '8 / côté', T),
+      str('leg_curl', S, '10', 60),
+      str('step_down', 2, '10 / côté', 60),
+      str('sl_calf_raise', 3, '15 / côté', 45),
+      str('band_walk', 2, '15 pas / côté', 45),
+    ];
+    case 4: return [
+      plyo ? str('landing_drill', 3, '5', 60) : str('sl_balance', 2, '30 s / côté (yeux fermés)', 30),
+      str('goblet_box_squat', S, R, T, { key: true }),
+      str('sl_leg_press', 3, '8 / côté', T, { key: true }),
+      str('rdl', S, R, T, { key: true }),
+      str('sl_rdl', 3, '8 / côté', T),
+      str('hip_thrust', 3, R, T),
+      plyo ? str('nordic', 2, '4–6 (partiel)', 120) : str('leg_curl', 3, '8–10', 90),
+      str('sl_calf_raise', 3, '15–20 / côté', 45),
+    ];
+    default: return [
+      plyo ? str('pogo_hops', 3, '15 s', 60) : str('y_reach', 2, '6 / direction / côté', 30),
+      str('goblet_box_squat', S, R, T, { key: true }),
+      str('split_squat', S, '8 / côté', T, { key: true }),
+      str('rdl', S, R, T, { key: true }),
+      str('hip_thrust', 3, R, T),
+      str('step_down', 2, '10 / côté', 60),
+      str('leg_curl', 2, '10', 90),
+      str('sl_calf_raise', 3, '20 / côté', 45),
+    ];
+  }
+}
+
+function pushDay(phase) {
+  const p = PHASES[phase - 1].strength;
+  const S = p.sets, R = p.reps, T = p.rest;
+  const legs = phase <= 1
+    ? [LEGX('glute_bridge', 2, '15', 45), LEGX('calf_raise', 2, '15', 45), LEGX('sl_balance', 2, '30 s / côté', 30)]
+    : phase <= 3
+      ? [LEGX('step_up', 2, '10 / côté', 60), LEGX('sl_bridge', 2, '10 / côté', 45), LEGX('sl_calf_raise', 2, '15 / côté', 45)]
+      : [LEGX('step_down', 2, '10 / côté', 60), LEGX('hip_thrust', 2, '12', 60), LEGX('sl_calf_raise', 2, '20 / côté', 45)];
+  const main = phase <= 1 ? [
+    str('pushup', S, '8–12', T, { key: true }),
+    str('db_bench', S, R, T, { key: true }),
+    str('db_ohp', S, R, T),
+    str('lateral_raise', 2, '12–15', 60),
+    str('triceps_pushdown', 2, '12–15', 60),
+  ] : [
+    str('db_bench', S, R, T, { key: true }),
+    str('incline_db_press', S, R, T, { key: true }),
+    str('db_ohp', S, R, T),
+    str('lateral_raise', 3, '12–15', 60),
+    str(phase >= 3 ? 'triceps_overhead' : 'triceps_pushdown', 3, '10–12', 60),
+  ];
+  return [...main, ...legs, str('plank', 2, phase <= 2 ? '30 s' : '45 s', 45)];
+}
+
+function pullDay(phase) {
+  const p = PHASES[phase - 1].strength;
+  const S = p.sets, R = p.reps, T = p.rest;
+  const legs = phase <= 1
+    ? [LEGX('wall_sit', 2, '30 s', 60), LEGX('tke', 2, '15', 45), LEGX('slr', 2, '12', 45)]
+    : phase <= 3
+      ? [LEGX('goblet_box_squat', 2, '12 (léger)', 60), LEGX('band_walk', 2, '15 pas / côté', 45), LEGX('y_reach', 2, '5 / direction / côté', 30)]
+      : [LEGX('sl_rdl', 2, '8 / côté (léger)', 60), LEGX('split_squat', 2, '8 / côté (léger)', 60), LEGX('sl_balance', 2, '30 s / côté (yeux fermés)', 30)];
+  return [
+    str('lat_pulldown', S, R, T, { key: true }),
+    str(phase <= 1 ? 'db_row' : 'seated_row', S, R, T, { key: true }),
+    ...(phase >= 2 ? [str('db_row', 3, '10 / bras', T)] : []),
+    str(phase <= 1 ? 'band_pull_apart' : 'face_pull', 2, '15', 45),
+    str('biceps_curl', S, '10–12', 60),
+    str('hammer_curl', 2, '10–12', 60),
+    ...legs,
+    str('dead_bug', 2, '8 / côté', 45),
+  ];
+}
+
+function upperDay(phase) {
+  const p = PHASES[phase - 1].strength;
+  const S = p.sets, R = p.reps, T = p.rest;
+  return [
+    str('db_bench', S, R, T, { key: true }),
+    str('lat_pulldown', S, R, T, { key: true }),
+    str('db_ohp', 3, R, T),
+    str('seated_row', 3, R, T),
+    str('biceps_curl', 2, '10–12', 60),
+    str('triceps_pushdown', 2, '10–12', 60),
+    LEGX('step_down', 2, '10 / côté', 60),
+    LEGX('sl_calf_raise', 2, '20 / côté', 45),
+    LEGX('y_reach', 2, '6 / direction / côté', 30),
+  ];
+}
+
 // Run prescriptions: [weekInPhase-1] => { ex, min, dose }
 const RUN = {
   1: [
@@ -263,6 +400,10 @@ function mobilityMain() {
 }
 
 const TITLES = {
+  legs: L('Jour jambes', 'Leg day'),
+  push: L('Pectoraux, épaules & triceps (+ jambes)', 'Chest, shoulders & triceps (+ legs)'),
+  pull: L('Dos & biceps (+ jambes)', 'Back & biceps (+ legs)'),
+  upper: L('Haut du corps complet (+ jambes)', 'Full upper body (+ legs)'),
   strA: L('Force A — Jambes (quadriceps) & poussée', 'Strength A — Legs (quads) & push'),
   strB: L('Force B — Chaîne postérieure & tirage', 'Strength B — Posterior chain & pull'),
   run: L('Course', 'Run'),
@@ -278,6 +419,10 @@ const TITLES = {
 };
 
 export const KIND_META = {
+  legs: { sport: 'strength', load: 3, priority: 1 },
+  push: { sport: 'strength', load: 2, priority: 2 },
+  pull: { sport: 'strength', load: 2, priority: 2 },
+  upper: { sport: 'strength', load: 2, priority: 2 },
   strA: { sport: 'strength', load: 3, priority: 1 },
   strB: { sport: 'strength', load: 3, priority: 2 },
   run: { sport: 'run', load: 2, priority: 3 },
@@ -339,6 +484,16 @@ export function buildSession(kind, phase, weekInPhase, opts = {}, variant = 'ful
       warmup = WARMUP_STRENGTH;
       main = strengthMain(k === 'strA' ? 'A' : 'B', phase, opts);
       cooldown = COOLDOWN;
+      break;
+    case 'legs':
+      warmup = WARMUP_STRENGTH;
+      main = legDay(phase, opts);
+      cooldown = COOLDOWN;
+      break;
+    case 'push': case 'pull': case 'upper':
+      warmup = WARMUP_UPPER;
+      main = k === 'push' ? pushDay(phase) : k === 'pull' ? pullDay(phase) : upperDay(phase);
+      cooldown = COOLDOWN_UPPER;
       break;
     case 'run': {
       const r = weekRow(RUN, phase, weekInPhase) || RUN[phase][0];

@@ -3,9 +3,11 @@ import { addDays, weekday, uid } from '../util.js';
 import { TOTAL_WEEKS, phaseForWeek, WEEK_PRIORITY } from '../data/program.js';
 import { KIND_META } from '../data/templates.js';
 
-const isStrength = (k) => k === 'strA' || k === 'strB' || k === 'baseline';
+// Sessions that load the legs heavily need 48 h between them. Upper days only carry light leg work.
+const isStrength = (k) => k === 'legs' || k === 'baseline' || k === 'strA' || k === 'strB';
+const isUpper = (k) => k === 'push' || k === 'pull' || k === 'upper';
 // Week 1: baseline tests first, then gentle sessions (strength loads are found during the baseline)
-const WEEK1 = ['baseline', 'strA', 'run2', 'bike', 'mobility', 'strB'];
+const WEEK1 = ['baseline', 'pull', 'push', 'run2', 'bike', 'mobility'];
 const isRun = (k) => k === 'run' || k === 'run2' || k === 'runLong' || k === 'brick';
 
 function permutations(arr) {
@@ -37,6 +39,7 @@ export function scoreAssignment(pairs, circular = true) {
       if (g === 0) s += 50;
       if (g === 1) {
         if (isStrength(a.k) && isStrength(b.k)) s += 12;
+        if (a.k === b.k && isUpper(a.k)) s += 6;
         if ((KIND_META[a.k]?.load || 1) >= 3 && (KIND_META[b.k]?.load || 1) >= 3) s += 5;
         if (isRun(a.k) && isRun(b.k)) s += 4;
       }
@@ -44,9 +47,8 @@ export function scoreAssignment(pairs, circular = true) {
     }
   }
   // Prefer strA before strB in the week, and priority order roughly chronological
-  const a = sorted.findIndex((p) => p.k === 'strA');
-  const b = sorted.findIndex((p) => p.k === 'strB');
-  if (a > -1 && b > -1 && b < a) s += 0.2;
+  const order = ['legs', 'push', 'pull'].map((k) => sorted.findIndex((p) => p.k === k)).filter((i) => i > -1);
+  for (let i = 1; i < order.length; i++) if (order[i] < order[i - 1]) s += 0.2;
   // The baseline assessment must open the program (first training day of week 1)
   const bl = sorted.findIndex((p) => p.k === 'baseline');
   if (bl > 0) s += 30;

@@ -7,7 +7,7 @@ import { addDays, diffDays } from '../js/util.js';
 const mk = () => generatePlan({ startDate: '2026-11-28', trainingDays: [6, 1, 3, 4], time: '18:00' }); // Sat start
 
 function strengthGapsOk(ws) {
-  const str = ws.filter((w) => (w.kind === 'strA' || w.kind === 'strB') && w.status !== 'skipped').sort((a, b) => a.date.localeCompare(b.date));
+  const str = ws.filter((w) => (w.kind === 'legs' || w.kind === 'baseline') && w.status !== 'skipped').sort((a, b) => a.date.localeCompare(b.date));
   for (let i = 1; i < str.length; i++) if (diffDays(str[i - 1].date, str[i].date) < 2) return false;
   return true;
 }
@@ -42,9 +42,9 @@ test('cannot move into the past', () => {
 
 test('moving strength next to strength is flagged', () => {
   const ws = mk();
-  const strA = ws.find((w) => w.kind === 'strA' && w.week === 2);
-  const strB = ws.find((w) => w.kind === 'strB' && w.week === 2);
-  const c = conflictsFor(ws, strB, addDays(strA.date, 1));
+  const leg2 = ws.find((w) => w.kind === 'legs' && w.week === 2);
+  const leg3 = ws.find((w) => w.kind === 'legs' && w.week === 3);
+  const c = conflictsFor(ws, leg3, addDays(leg2.date, 1));
   assert.ok(c.some((x) => x.code === 'strength_48h' || x.code === 'same_day'));
 });
 
@@ -64,7 +64,7 @@ test('after any accepted move, strength sessions stay >= 48h apart', () => {
 
 test('missed leg session: recommends reschedule into a valid slot, never doubling', () => {
   const ws = mk();
-  const leg = ws.find((w) => w.kind === 'strA' && w.week === 2);
+  const leg = ws.find((w) => w.kind === 'legs' && w.week === 2);
   const today = addDays(leg.date, 1);
   const o = missedOptions(ws, leg, { today, reason: 'other' });
   assert.ok(o.reasons.includes('r_never_double'));
@@ -111,7 +111,7 @@ test('busy week keeps priority sessions on available days and skips the rest', (
   const after = applyChanges(ws, changes);
   const week = after.filter((w) => w.date >= today && w.date <= addDays(today, 6) && w.status === 'planned');
   assert.ok(week.every((w) => avail.includes(w.date)));
-  assert.ok(week.every((w) => w.kind === 'strA' || w.kind === 'strB' || w.kind === 'baseline' || w.kind === 'run'));
+  assert.ok(week.every((w) => ['legs', 'push', 'pull', 'baseline'].includes(w.kind)), week.map((w) => w.kind).join());
 });
 
 test('day status', () => {

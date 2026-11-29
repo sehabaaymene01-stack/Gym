@@ -169,7 +169,7 @@ export function answer(intent, ctx) {
       const week = workouts.filter((w) => ACTIVE(w) && w.date >= today && w.date <= addDays(today, 6));
       res.lines.push(t(`${week.length} séance(s) prévue(s) sur les 7 prochains jours. Dites-moi quels jours vous êtes disponible : je garde les séances prioritaires (force, puis course) et je respecte le repos.`, `${week.length} session(s) planned in the next 7 days. Tell me which days you are free: I keep priority sessions (strength, then running) and respect recovery.`));
       res.actions.push({ action: 'busy-week', label: t('Réorganiser ma semaine', 'Reorganize my week') });
-      why(t('Deux séances de force par semaine suffisent à progresser ; le reste est ajustable.', 'Two strength sessions per week are enough to progress; the rest is flexible.'));
+      why(t('Le jour jambes passe en premier, puis les séances haut du corps (qui contiennent aussi un peu de jambes) ; le reste est ajustable.', 'Leg day comes first, then upper-body days (which also include some leg work); the rest is flexible.'));
       break;
     }
     case 'tri': {
