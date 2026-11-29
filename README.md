@@ -8,10 +8,14 @@ A personal, local-first Progressive Web App (PWA) for iPhone. It covers rebuildi
 
 ---
 
+## 0. Publish the app (once, from GitHub)
+
+On github.com → repository **Gym** → **Settings** → **Pages** → *Build and deployment*: Source = **Deploy from a branch**, Branch = **claude/fitness-acl-triathlon-app-jkioyb**, folder **/ (root)** → **Save**. After 1–2 minutes the app is live at the address below (HTTPS, required for installation and offline mode). Only the app code is published: your personal data never leaves your phone.
+
 ## 1. Install on iPhone (5 minutes)
 
 1. Open **Safari** (not Chrome) and go to the app address:
-   **https://sehabaaymene01-stack.github.io/gym/**
+   **https://sehabaaymene01-stack.github.io/Gym/**
 2. Tap the **Share** button (square with an arrow), then **"Add to Home Screen"**, then **Add**.
 3. Open **Forme** from the Home Screen icon. It opens full screen like a native app.
 4. Complete the setup (age, height, weight, knee, training days). The 26-week program is generated.
